@@ -1,0 +1,59 @@
+{
+  "=== ALLOW (first scan, payment done) ===": {},
+  "status": "ALLOW",
+  "message": "Payment verified. Allow customer to exit.",
+  "order_id": 1025,
+  "order_number": "SS8A1F9B2C",
+  "customer_name": "Rahul Sharma",
+  "customer_phone": "9876543210",
+  "created_at": "13 Apr 2025, 10:45 AM",
+  "payment_status": "COMPLETED",
+  "transaction_id": "TXN9823ABC456",
+  "payment_method": "UPI",
+  "total_amount": "345.00",
+  "is_verified": true,
+  "verified_at": "13 Apr 2025, 11:02 AM",
+  "items": [
+    {
+      "product_name": "Lay's Classic Salted Chips",
+      "quantity": 2,
+      "unit_price": "20.00",
+      "subtotal": "40.00"
+    },
+    {
+      "product_name": "Amul Taaza Toned Milk 500ml",
+      "quantity": 1,
+      "unit_price": "28.00",
+      "subtotal": "28.00"
+    },
+    {
+      "product_name": "Maggi 2-Minute Noodles Masala",
+      "quantity": 3,
+      "unit_price": "14.00",
+      "subtotal": "42.00"
+    }
+  ]
+}
+
+{
+  "=== DENY (payment pending) ===": {},
+  "status": "DENY",
+  "message": "Payment not completed. Do NOT allow exit.",
+  "payment_status": "PENDING",
+  "total_amount": "110.00",
+  ...
+}
+
+{
+  "=== ALREADY_VERIFIED (duplicate scan) ===": {},
+  "status": "ALREADY_VERIFIED",
+  "message": "This QR was already scanned. Verify manually.",
+  "is_verified": true,
+  ...
+}
+
+{
+  "=== NOT_FOUND (invalid QR) ===": {},
+  "status": "NOT_FOUND",
+  "message": "Order #9999 not found."
+}

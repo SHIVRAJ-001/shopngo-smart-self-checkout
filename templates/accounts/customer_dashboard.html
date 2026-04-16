@@ -1,0 +1,122 @@
+
+{% extends "base.html" %}
+{% block title %}Dashboard – ShopSwift{% endblock %}
+{% block content %}
+
+<!-- Header row -->
+<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:1.5rem" class="fu">
+  <div>
+    <h1 style="font-size:1.75rem;font-weight:800;letter-spacing:-0.5px;margin-bottom:4px">
+      Hey, {{ user.first_name|default:user.username }}! 👋
+    </h1>
+    <p style="color:var(--muted);font-size:13px;margin:0">Welcome to your ShopSwift shopping dashboard</p>
+  </div>
+  <a href="{% url 'products:scan' %}" class="btn-ss btn-primary-ss">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 012-2h2"/><path d="M17 3h2a2 2 0 012 2v2"/><path d="M21 17v2a2 2 0 01-2 2h-2"/><path d="M7 21H5a2 2 0 01-2-2v-2"/><line x1="12" y1="7" x2="12" y2="17"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+    Start Scanning
+  </a>
+</div>
+
+<!-- Stats grid -->
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:1.75rem">
+  <div class="stat-card fd1 fu">
+    <div class="stat-icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+    </div>
+    <div class="stat-value">{{ total_orders }}</div>
+    <div class="stat-label">Total Orders</div>
+  </div>
+  <div class="stat-card fd2 fu" style="--blue:var(--success);--border:rgba(34,197,94,0.22)">
+    <div class="stat-icon-wrap" style="border-color:rgba(34,197,94,0.25)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><line x1="6" y1="4" x2="18" y2="4"/><line x1="6" y1="9" x2="18" y2="9"/><line x1="6" y1="9" x2="14" y2="20"/></svg>
+    </div>
+    <div class="stat-value" style="color:var(--success)">₹{{ total_spent|floatformat:0 }}</div>
+    <div class="stat-label">Total Spent</div>
+  </div>
+  <div class="stat-card fd3 fu">
+    <div class="stat-icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 001.99 1.61h9.72a2 2 0 001.99-1.61L23 6H6"/></svg>
+    </div>
+    <div class="stat-value">{{ cart_item_count }}</div>
+    <div class="stat-label">In Cart</div>
+  </div>
+  <div class="stat-card fd4 fu">
+    <div class="stat-icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+    </div>
+    <div class="stat-value">{{ recent_orders|length }}</div>
+    <div class="stat-label">Recent Activity</div>
+  </div>
+</div>
+
+<!-- Quick actions -->
+<h2 class="section-title fu" style="margin-bottom:10px">Quick <span class="acc">Actions</span></h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:1.75rem">
+  <a href="{% url 'products:scan' %}" class="qa-card fu fd1">
+    <div class="qa-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 012-2h2"/><path d="M17 3h2a2 2 0 012 2v2"/><path d="M21 17v2a2 2 0 01-2 2h-2"/><path d="M7 21H5a2 2 0 01-2-2v-2"/><line x1="12" y1="7" x2="12" y2="17"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+    </div>
+    <div class="qa-label">Scan Barcode</div>
+  </a>
+  <a href="{% url 'products:list' %}" class="qa-card fu fd2">
+    <div class="qa-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+    </div>
+    <div class="qa-label">Browse Products</div>
+  </a>
+  <a href="{% url 'cart:detail' %}" class="qa-card fu fd3">
+    <div class="qa-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 001.99 1.61h9.72a2 2 0 001.99-1.61L23 6H6"/></svg>
+    </div>
+    <div class="qa-label">View Cart</div>
+  </a>
+  <a href="{% url 'orders:history' %}" class="qa-card fu fd4">
+    <div class="qa-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="11" y2="16"/></svg>
+    </div>
+    <div class="qa-label">My Orders</div>
+  </a>
+</div>
+
+<!-- Recent Orders -->
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+  <h2 class="section-title" style="margin:0">Recent <span class="acc">Orders</span></h2>
+  <a href="{% url 'orders:history' %}" class="btn-ss btn-outline-ss btn-sm-ss">View all</a>
+</div>
+
+{% if recent_orders %}
+<div class="ss-card fu">
+  <div class="ss-table-wrap">
+    <table class="ss-table">
+      <thead><tr><th>Order #</th><th>Date</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for o in recent_orders %}
+        <tr>
+          <td><span class="mono" style="color:var(--blue);font-weight:700">{{ o.order_number }}</span></td>
+          <td style="color:var(--muted);font-size:12px">{{ o.created_at|date:"d M Y" }}</td>
+          <td style="font-weight:700">₹{{ o.total_amount }}</td>
+          <td>
+            <span class="badge-ss {% if o.payment_status == 'COMPLETED' %}badge-green{% else %}badge-yellow{% endif %}">
+              {{ o.payment_status|capfirst }}
+            </span>
+          </td>
+          <td>
+            <a href="{% url 'orders:receipt' o.id %}" class="btn-ss btn-outline-ss btn-sm-ss">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              View
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="ss-card" style="text-align:center;padding:3rem">
+  <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.5" style="margin-bottom:12px"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+  <p style="color:var(--muted);margin:0 0 16px">No orders yet. Start shopping!</p>
+  <a href="{% url 'products:list' %}" class="btn-ss btn-primary-ss">Browse Products</a>
+</div>
+{% endif %}
+{% endblock %}

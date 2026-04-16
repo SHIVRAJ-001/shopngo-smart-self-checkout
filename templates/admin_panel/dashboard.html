@@ -1,0 +1,131 @@
+
+{% extends "base.html" %}
+{% load static %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"/>
+{% endblock %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:1.5rem" class="fu">
+  <div>
+    <h1 style="font-size:1.75rem;font-weight:800;margin-bottom:4px">Admin <span style="color:var(--warning)">Dashboard</span></h1>
+    <p style="color:var(--muted);font-size:13px;margin:0">Mall owner analytics & management</p>
+  </div>
+  <div style="display:flex;gap:8px">
+    <a href="{% url 'products:admin_add' %}" class="btn-ss" style="background:linear-gradient(135deg,#b45309,#d97706);color:#fff;border:none">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Product
+    </a>
+    <a href="/admin/" class="btn-ss btn-outline-ss">Django Admin</a>
+  </div>
+</div>
+
+<!-- Stats -->
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:1.75rem">
+  <div class="stat-card fu fd1" style="--blue:var(--warning);--border:rgba(245,158,11,0.22)">
+    <div class="stat-icon-wrap" style="border-color:rgba(245,158,11,0.25)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+    </div>
+    <div class="stat-value" style="color:var(--warning)">{{ total_orders }}</div>
+    <div class="stat-label">Total Orders</div>
+  </div>
+  <div class="stat-card fu fd2" style="--blue:var(--success);--border:rgba(34,197,94,0.22)">
+    <div class="stat-icon-wrap" style="border-color:rgba(34,197,94,0.25)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><line x1="6" y1="4" x2="18" y2="4"/><line x1="6" y1="9" x2="18" y2="9"/><line x1="6" y1="9" x2="14" y2="20"/></svg>
+    </div>
+    <div class="stat-value" style="color:var(--success)">₹{{ total_revenue|floatformat:0 }}</div>
+    <div class="stat-label">Total Revenue</div>
+  </div>
+  <div class="stat-card fu fd3" style="--blue:var(--danger);--border:rgba(239,68,68,0.22)">
+    <div class="stat-icon-wrap" style="border-color:rgba(239,68,68,0.25)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    </div>
+    <div class="stat-value" style="color:var(--danger)">{{ pending_orders }}</div>
+    <div class="stat-label">Pending Orders</div>
+  </div>
+  <div class="stat-card fu fd4" style="--blue:#a78bfa;--border:rgba(167,139,250,0.22)">
+    <div class="stat-icon-wrap" style="border-color:rgba(167,139,250,0.25)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+    </div>
+    <div class="stat-value" style="color:#a78bfa">{{ total_customers }}</div>
+    <div class="stat-label">Customers</div>
+  </div>
+</div>
+
+<!-- Nav shortcuts -->
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:1.75rem">
+  <a href="{% url 'products:admin_list' %}" class="qa-card fu fd1" style="--blue:var(--warning)">
+    <div class="qa-icon" style="border-color:rgba(245,158,11,0.25)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2"><path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+    </div>
+    <div class="qa-label">Products</div>
+  </a>
+  <a href="{% url 'orders:admin_orders' %}" class="qa-card fu fd2" style="--blue:var(--warning)">
+    <div class="qa-icon" style="border-color:rgba(245,158,11,0.25)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+    </div>
+    <div class="qa-label">All Orders</div>
+  </a>
+  <a href="{% url 'accounts:admin_users' %}" class="qa-card fu fd3" style="--blue:var(--warning)">
+    <div class="qa-icon" style="border-color:rgba(245,158,11,0.25)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+    </div>
+    <div class="qa-label">Users</div>
+  </a>
+  <a href="/admin/" class="qa-card fu fd4" style="--blue:var(--warning)">
+    <div class="qa-icon" style="border-color:rgba(245,158,11,0.25)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+    </div>
+    <div class="qa-label">Django Admin</div>
+  </a>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 340px;gap:1.25rem;align-items:start" class="fu">
+  <!-- Recent Orders table -->
+  <div>
+    <h2 class="section-title" style="margin-bottom:10px">Recent <span style="color:var(--warning)">Orders</span></h2>
+    <div class="ss-card">
+      <div class="ss-table-wrap">
+        <table class="ss-table">
+          <thead><tr><th>Order #</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for o in recent_orders %}
+            <tr>
+              <td><span class="mono" style="color:var(--warning);font-weight:700;font-size:12px">{{ o.order_number }}</span></td>
+              <td style="font-size:13px">{{ o.user.get_full_name|default:o.user.username }}</td>
+              <td style="font-weight:700">₹{{ o.total_amount }}</td>
+              <td>
+                <span class="badge-ss {% if o.payment_status == 'COMPLETED' %}badge-green{% else %}badge-yellow{% endif %}">
+                  {{ o.payment_status|capfirst }}
+                </span>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" style="text-align:center;color:var(--muted);padding:1.5rem">No orders yet</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Products -->
+  <div>
+    <h2 class="section-title" style="margin-bottom:10px">Top <span style="color:var(--warning)">Products</span></h2>
+    <div class="ss-card ss-card-body">
+      {% for p in top_products %}
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+        <div>
+          <div style="font-weight:600;font-size:13px">{{ p.name }}</div>
+          <div style="color:var(--muted);font-size:11px">₹{{ p.price }}</div>
+        </div>
+        <span class="badge-ss badge-orange">{{ p.sold }} sold</span>
+      </div>
+      {% empty %}
+      <p style="color:var(--muted);text-align:center;font-size:13px;padding:1rem 0">No data yet</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% endblock %}

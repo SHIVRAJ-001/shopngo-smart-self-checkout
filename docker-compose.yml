@@ -1,0 +1,48 @@
+version: "3.9"
+services:
+  db:
+    image: mysql:8.0
+    container_name: shopswift_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: shopswift_db
+      MYSQL_USER: shopswift_user
+      MYSQL_PASSWORD: shopswift_pass
+      MYSQL_ROOT_PASSWORD: rootpass123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    container_name: shopswift_web
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      SECRET_KEY: "shopswift-docker-secret-xyz987"
+      DEBUG: "True"
+      DB_ENGINE: "mysql"
+      DB_NAME: shopswift_db
+      DB_USER: shopswift_user
+      DB_PASSWORD: shopswift_pass
+      DB_HOST: db
+      DJANGO_SUPERUSER_USERNAME: admin
+      DJANGO_SUPERUSER_EMAIL: admin@shopswift.com
+      DJANGO_SUPERUSER_PASSWORD: admin123
+    volumes:
+      - .:/app
+      - media_files:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
+  media_files:

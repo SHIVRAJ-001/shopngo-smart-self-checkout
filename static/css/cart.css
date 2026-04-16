@@ -1,0 +1,7 @@
+/* Cart Page Styles */
+
+@media(max-width:768px){
+  .cart-wrap{
+    grid-template-columns:1fr!important
+  }
+}

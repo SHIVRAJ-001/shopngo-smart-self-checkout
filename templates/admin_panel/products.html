@@ -1,0 +1,57 @@
+
+{% extends "base.html" %}
+{% block title %}Products – Admin{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:1.5rem" class="fu">
+  <h1 style="font-size:1.5rem;font-weight:800;margin:0">Product <span style="color:var(--warning)">Management</span></h1>
+  <a href="{% url 'products:admin_add' %}" class="btn-ss" style="background:linear-gradient(135deg,#b45309,#d97706);color:#fff;border:none">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Add Product
+  </a>
+</div>
+<div class="ss-card fu">
+  <div class="ss-table-wrap">
+    <table class="ss-table">
+      <thead><tr><th>#</th><th>Product</th><th>Barcode</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td style="color:var(--muted);font-size:12px">{{ p.id }}</td>
+          <td>
+            <div style="font-weight:600;font-size:13px">{{ p.name }}</div>
+            <div style="color:var(--muted);font-size:11px">{{ p.category }}</div>
+          </td>
+          <td><span class="mono" style="font-size:11px;color:var(--blue)">{{ p.barcode }}</span></td>
+          <td style="font-weight:700">₹{{ p.price }}</td>
+          <td>
+            <span class="badge-ss {% if p.stock_quantity > 10 %}badge-green{% elif p.stock_quantity > 0 %}badge-yellow{% else %}badge-red{% endif %}">
+              {{ p.stock_quantity }}
+            </span>
+          </td>
+          <td>
+            <span class="badge-ss {% if p.is_active %}badge-green{% else %}badge-red{% endif %}">
+              {% if p.is_active %}Active{% else %}Inactive{% endif %}
+            </span>
+          </td>
+          <td>
+            <div style="display:flex;gap:6px">
+              <a href="{% url 'products:admin_edit' p.pk %}" class="btn-ss btn-outline-ss btn-sm-ss">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                Edit
+              </a>
+              <a href="{% url 'products:admin_delete' p.pk %}" class="btn-ss btn-danger-ss btn-sm-ss">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align:center;color:var(--muted);padding:2rem">
+          No products. <a href="{% url 'products:admin_add' %}" style="color:var(--blue)">Add one!</a>
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

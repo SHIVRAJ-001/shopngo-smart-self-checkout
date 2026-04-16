@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Scanner – ShopSwift{% endblock %}
+{% block content %}
+<div style="max-width:520px;margin:0 auto">
+
+  <!-- Header -->
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:1rem" class="fu">
+    <div style="width:44px;height:44px;border-radius:12px;background:var(--blue-gl);
+                border:1px solid var(--border);display:flex;align-items:center;justify-content:center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2">
+        <path d="M3 7V5a2 2 0 012-2h2"/><path d="M17 3h2a2 2 0 012 2v2"/>
+        <path d="M21 17v2a2 2 0 01-2 2h-2"/><path d="M7 21H5a2 2 0 01-2-2v-2"/>
+        <line x1="12" y1="7" x2="12" y2="17"/><line x1="7" y1="12" x2="17" y2="12"/>
+      </svg>
+    </div>
+    <div>
+      <h1 style="font-size:1.4rem;font-weight:800;margin:0">Barcode <span style="color:var(--blue)">Scanner</span></h1>
+      <p style="color:var(--muted);font-size:12px;margin:0">Scan ANY product — works with all real barcodes</p>
+    </div>
+  </div>
+
+  <!-- Info tip -->
+  <div style="background:rgba(59,130,246,0.07);border:1px solid var(--border);border-radius:10px;
+              padding:10px 14px;margin-bottom:12px;font-size:12px;color:var(--light)">
+    <strong style="color:var(--blue)">💡 How it works:</strong>
+    Scan any product barcode → if it's in our system, add to cart instantly.
+    If not in system, product info is fetched from the internet automatically.
+    Admin can then save it to the system in one click.
+  </div>
+
+  <!-- Camera viewport — using html5-qrcode -->
+  <div class="ss-card" style="padding:14px;margin-bottom:12px">
+    <!-- html5-qrcode renders inside this div -->
+    <div id="reader" style="border-radius:10px;overflow:hidden;width:100%"></div>
+
+    <!-- Fallback: also show manual barcode lines when idle -->
+    <div id="cam-idle-msg" style="text-align:center;padding:1.5rem;color:var(--muted)">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:8px"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      <p style="font-size:13px;margin:0">Click Start Camera to begin scanning</p>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:10px;justify-content:center">
+      <button id="startCamBtn" class="btn-ss btn-primary-ss" onclick="startCamera()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Start Camera
+      </button>
+      <button id="stopCamBtn" class="btn-ss btn-outline-ss" onclick="stopCamera()" style="display:none">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+        Stop
+      </button>
+    </div>
+    <p style="text-align:center;color:var(--muted);font-size:11.5px;margin:6px 0 0">
+      Allow camera permission when asked · Works with EAN-13, EAN-8, UPC, Code-128
+    </p>
+  </div>
+
+  <!-- Manual barcode entry -->
+  <div class="ss-card" style="padding:14px;margin-bottom:12px">
+    <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:8px">
+      Type Barcode Manually
+    </div>
+    <div style="display:flex;gap:8px">
+      <input id="barcodeInput" type="text" class="ss-input" style="flex:1;font-family:monospace;letter-spacing:1px"
+             placeholder="e.g. 8901719110528" inputmode="numeric" autocomplete="off"/>
+      <button class="btn-ss btn-primary-ss" onclick="lookup(document.getElementById('barcodeInput').value)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Find
+      </button>
+    </div>
+    <div id="lastScannedLabel" style="display:none;margin-top:6px;font-size:11px;font-family:monospace;color:var(--blue)"></div>
+  </div>
+
+  <!-- ✅ Product card — LOCAL DB -->
+  <div id="localProductCard" class="ss-card" style="display:none;border-color:rgba(34,197,94,0.4);padding:14px;margin-bottom:12px">
+    <div style="font-size:11px;font-weight:700;color:var(--success);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:10px">
+      ✓ Product Found — In System
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div id="localImg" style="width:72px;height:72px;border-radius:10px;background:var(--blue-gl);
+                                border:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+                                flex-shrink:0;overflow:hidden">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.5"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+      </div>
+      <div style="flex:1">
+        <div id="localName" style="font-weight:800;font-size:16px;margin-bottom:2px"></div>
+        <div id="localCat" style="font-size:11px;color:var(--muted);margin-bottom:4px"></div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span id="localPrice" style="font-size:1.3rem;font-weight:900;color:var(--blue)"></span>
+          <span id="localStock" style="font-size:11px;color:var(--muted)"></span>
+        </div>
+      </div>
+    </div>
+    <!-- Qty selector -->
+    <div style="display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px;
+                background:rgba(59,130,246,0.06);border-radius:10px">
+      <span style="font-size:12px;color:var(--muted);font-weight:600">QTY</span>
+      <div style="display:flex;align-items:center;border:1px solid var(--border);border-radius:8px;overflow:hidden">
+        <button onclick="qty(-1)" style="background:var(--blue-gl);border:none;color:var(--text);width:34px;height:34px;font-size:18px;font-weight:700;cursor:pointer">−</button>
+        <span id="qtyNum" style="width:40px;text-align:center;font-weight:800;font-size:15px;line-height:34px">1</span>
+        <button onclick="qty(1)"  style="background:var(--blue-gl);border:none;color:var(--text);width:34px;height:34px;font-size:18px;font-weight:700;cursor:pointer">+</button>
+      </div>
+      <span id="subtotalLabel" style="font-size:14px;font-weight:700;color:var(--blue)"></span>
+    </div>
+    <form id="addForm" method="post" action="" style="margin-top:10px">
+      {% csrf_token %}
+      <button type="submit" class="btn-ss btn-success-ss btn-lg-ss" style="width:100%;justify-content:center">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 001.99 1.61h9.72a2 2 0 001.99-1.61L23 6H6"/></svg>
+        Add to Cart
+      </button>
+    </form>
+    <div id="addMsg" style="display:none;margin-top:8px;padding:10px;background:rgba(22,163,74,0.12);
+                            border:1px solid rgba(34,197,94,0.3);border-radius:8px;font-size:13px;color:var(--success)"></div>
+  </div>
+
+  <!-- 🌐 Product card — FROM INTERNET (Open Food Facts) -->
+  <div id="netProductCard" class="ss-card" style="display:none;border-color:rgba(245,158,11,0.4);padding:14px;margin-bottom:12px">
+    <div style="font-size:11px;font-weight:700;color:var(--warning);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:10px">
+      🌐 Product Found Online — Not In System Yet
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div id="netImg" style="width:72px;height:72px;border-radius:10px;background:rgba(245,158,11,0.1);
+                              border:1px solid rgba(245,158,11,0.3);display:flex;align-items:center;
+                              justify-content:center;flex-shrink:0;overflow:hidden">
+        <span style="font-size:2rem">📦</span>
+      </div>
+      <div style="flex:1">
+        <div id="netName" style="font-weight:800;font-size:15px;margin-bottom:2px"></div>
+        <div id="netBrand" style="font-size:11px;color:var(--muted);margin-bottom:4px"></div>
+        <div id="netCat" style="font-size:11px;color:var(--warning)"></div>
+      </div>
+    </div>
+    <!-- Set price before adding -->
+    <div style="margin-top:12px;padding:12px;background:rgba(245,158,11,0.07);border-radius:10px">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;font-weight:600">
+        Set price to add to cart (ask shelf price):
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span style="color:var(--warning);font-weight:700;font-size:1.1rem">₹</span>
+        <input id="netPrice" type="number" min="0" step="0.50" class="ss-input" style="width:120px"
+               placeholder="0.00" oninput="updateNetSubtotal()"/>
+        <div style="display:flex;align-items:center;border:1px solid var(--border);border-radius:8px;overflow:hidden">
+          <button onclick="qtyNet(-1)" style="background:var(--blue-gl);border:none;color:var(--text);width:32px;height:34px;font-size:16px;cursor:pointer">−</button>
+          <span id="qtyNetNum" style="width:36px;text-align:center;font-weight:800;font-size:14px;line-height:34px">1</span>
+          <button onclick="qtyNet(1)"  style="background:var(--blue-gl);border:none;color:var(--text);width:32px;height:34px;font-size:16px;cursor:pointer">+</button>
+        </div>
+      </div>
+    </div>
+    <!-- Admin: Save to system -->
+    {% if user.is_admin_role %}
+    <div id="adminSaveRow" style="margin-top:10px;padding:10px;background:rgba(245,158,11,0.07);
+                                  border:1px dashed rgba(245,158,11,0.3);border-radius:10px">
+      <div style="font-size:11px;color:var(--warning);font-weight:700;margin-bottom:6px">
+        👑 Admin: Save this product to your system permanently
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="adminPriceInput" type="number" min="0" step="0.50" class="ss-input" style="width:110px;flex-shrink:0"
+               placeholder="Price ₹"/>
+        <button onclick="adminSaveProduct()" class="btn-ss" style="background:linear-gradient(135deg,#b45309,#d97706);color:#fff;border:none;font-size:12px;padding:7px 14px">
+          Save to System
+        </button>
+      </div>
+      <div id="saveMsg" style="display:none;margin-top:6px;font-size:12px;color:var(--success)"></div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ❌ Not Found -->
+  <div id="notFoundCard" style="display:none;margin-bottom:12px;background:rgba(127,29,29,0.2);
+                                border:1px solid rgba(239,68,68,0.3);border-radius:12px;padding:14px">
+    <div style="font-weight:700;color:var(--danger);margin-bottom:6px">⚠️ Product Not Recognized</div>
+    <div style="color:var(--muted);font-size:12px;margin-bottom:10px">
+      Barcode <span id="notFoundBarcode" style="font-family:monospace;color:var(--warning)"></span>
+      was not found locally or in the global product database.
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button onclick="resetScan()" class="btn-ss btn-outline-ss btn-sm-ss">↩ Scan Again</button>
+      {% if user.is_admin_role %}
+      <a id="manualAddLink" href="{% url 'products:admin_add' %}" class="btn-ss btn-sm-ss"
+         style="background:linear-gradient(135deg,#b45309,#d97706);color:#fff;border:none">
+        + Add Product Manually
+      </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Cart status bar -->
+  <div class="ss-card" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
+    <div style="font-size:12px;color:var(--muted)">
+      Cart: <span id="cartCount" style="color:var(--blue);font-weight:700">{{ cart_item_count }}</span> item(s)
+    </div>
+    <a href="{% url 'cart:detail' %}" class="btn-ss btn-primary-ss btn-sm-ss">View Cart →</a>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- html5-qrcode — works fully offline after first load, no camera issues -->
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<!-- Set CSRF token for JavaScript -->
+<script>
+  window.CSRF_TOKEN = '{{ csrf_token }}';
+</script>
+<script src="{% static 'js/scanner.js' %}"></script>
+{% endblock %}

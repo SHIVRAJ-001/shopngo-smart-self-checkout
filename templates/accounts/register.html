@@ -1,0 +1,55 @@
+
+{% extends "base.html" %}
+{% block title %}Register – ShopSwift{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:center;padding:2rem 1rem">
+  <div class="ss-card fu" style="width:100%;max-width:500px">
+    <div class="ss-card-body" style="padding:2.25rem 2rem">
+      <div style="text-align:center;margin-bottom:1.75rem">
+        <div style="width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#1d4ed8,#2563eb);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        </div>
+        <h2 style="font-size:1.5rem;font-weight:800">Create Account</h2>
+        <p style="color:var(--muted);font-size:13px;margin:4px 0 0">Join ShopSwift for smarter shopping</p>
+      </div>
+      <form method="post" novalidate>{% csrf_token %}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+          <div>
+            <label class="ss-label">First Name</label>{{ form.first_name }}
+            {% if form.first_name.errors %}<div style="color:var(--danger);font-size:11px;margin-top:3px">{{ form.first_name.errors.0 }}</div>{% endif %}
+          </div>
+          <div>
+            <label class="ss-label">Last Name</label>{{ form.last_name }}
+          </div>
+        </div>
+        <div style="margin-bottom:12px">
+          <label class="ss-label">Username</label>{{ form.username }}
+          {% if form.username.errors %}<div style="color:var(--danger);font-size:11px;margin-top:3px">{{ form.username.errors.0 }}</div>{% endif %}
+        </div>
+        <div style="margin-bottom:12px">
+          <label class="ss-label">Email</label>{{ form.email }}
+          {% if form.email.errors %}<div style="color:var(--danger);font-size:11px;margin-top:3px">{{ form.email.errors.0 }}</div>{% endif %}
+        </div>
+        <div style="margin-bottom:12px">
+          <label class="ss-label">Phone <span style="color:var(--muted)">(optional)</span></label>{{ form.phone }}
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
+          <div>
+            <label class="ss-label">Password</label>{{ form.password1 }}
+            {% if form.password1.errors %}<div style="color:var(--danger);font-size:11px;margin-top:3px">{{ form.password1.errors.0 }}</div>{% endif %}
+          </div>
+          <div>
+            <label class="ss-label">Confirm</label>{{ form.password2 }}
+            {% if form.password2.errors %}<div style="color:var(--danger);font-size:11px;margin-top:3px">{{ form.password2.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+        <button type="submit" class="btn-ss btn-primary-ss btn-lg-ss" style="width:100%;justify-content:center">Create Account</button>
+      </form>
+      <hr class="divider"/>
+      <p style="text-align:center;font-size:13px;color:var(--muted);margin:0">
+        Already have an account? <a href="{% url 'accounts:login' %}" style="color:var(--blue);font-weight:700;text-decoration:none">Sign In</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

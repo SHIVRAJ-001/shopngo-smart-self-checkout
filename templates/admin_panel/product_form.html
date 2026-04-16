@@ -1,0 +1,40 @@
+
+{% extends "base.html" %}
+{% block title %}{{ action }} Product{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:1.5rem" class="fu">
+  <a href="{% url 'products:admin_list' %}" class="btn-ss btn-outline-ss btn-sm-ss">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+    Back
+  </a>
+  <h1 style="font-size:1.4rem;font-weight:800;margin:0">{{ action }} <span style="color:var(--warning)">Product</span></h1>
+</div>
+<div class="ss-card fu" style="max-width:660px">
+  <div class="ss-card-body" style="padding:1.75rem">
+    <form method="post" enctype="multipart/form-data">{% csrf_token %}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div><label class="ss-label">Product Name *</label>{{ form.name }}</div>
+        <div><label class="ss-label">Barcode *</label>{{ form.barcode }}</div>
+        <div><label class="ss-label">Price (₹) *</label>{{ form.price }}</div>
+        <div><label class="ss-label">Stock Quantity</label>{{ form.stock_quantity }}</div>
+        <div><label class="ss-label">Category</label>{{ form.category }}</div>
+        <div style="display:flex;flex-direction:column;justify-content:flex-end">
+          <label class="ss-label">Active</label>
+          <div style="display:flex;align-items:center;gap:8px;padding:9px 0">
+            {{ form.is_active }} <span style="font-size:13px;color:var(--light)">Product is visible to customers</span>
+          </div>
+        </div>
+        <div style="grid-column:1/-1"><label class="ss-label">Description</label>{{ form.description }}</div>
+        <div style="grid-column:1/-1"><label class="ss-label">Product Image</label>{{ form.image }}</div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:20px">
+        <button type="submit" class="btn-ss" style="background:linear-gradient(135deg,#b45309,#d97706);color:#fff;border:none">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Save Product
+        </button>
+        <a href="{% url 'products:admin_list' %}" class="btn-ss btn-outline-ss">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

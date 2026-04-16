@@ -1,0 +1,82 @@
+
+{% extends "base.html" %}
+{% load static %}
+{% block extra_head %}
+<script src="{% static 'js/checkout.js' %}"></script>
+{% endblock %}
+{% block title %}Checkout – ShopSwift{% endblock %}
+{% block content %}
+<div style="max-width:860px;margin:0 auto">
+  <h1 class="fu" style="font-size:1.6rem;font-weight:800;margin-bottom:1.5rem">Secure <span style="color:var(--blue)">Checkout</span></h1>
+  <div style="display:grid;grid-template-columns:1fr 300px;gap:1.25rem;align-items:start">
+
+    <!-- Payment form -->
+    <div class="ss-card fu fd1" style="padding:1.5rem">
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.8px;color:var(--muted);text-transform:uppercase;margin-bottom:1rem">
+        Select Payment Method
+      </div>
+      <form method="post" action="{% url 'orders:process' %}">{% csrf_token %}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.25rem">
+          <label class="pay-opt selected" onclick="selectPay(this,'upi')">
+            <input type="radio" name="payment_method" value="upi" checked/>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:1.5rem">📲</span>
+              <div><div class="pay-label">UPI</div><div class="pay-sub">GPay · PhonePe · Paytm</div></div>
+            </div>
+          </label>
+          <label class="pay-opt" onclick="selectPay(this,'card')">
+            <input type="radio" name="payment_method" value="card"/>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:1.5rem">💳</span>
+              <div><div class="pay-label">Card</div><div class="pay-sub">Debit / Credit</div></div>
+            </div>
+          </label>
+          <label class="pay-opt" onclick="selectPay(this,'wallet')">
+            <input type="radio" name="payment_method" value="wallet"/>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:1.5rem">👛</span>
+              <div><div class="pay-label">Wallet</div><div class="pay-sub">Amazon · Freecharge</div></div>
+            </div>
+          </label>
+          <label class="pay-opt" onclick="selectPay(this,'cash')">
+            <input type="radio" name="payment_method" value="cash"/>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:1.5rem">💵</span>
+              <div><div class="pay-label">Cash</div><div class="pay-sub">Pay at counter</div></div>
+            </div>
+          </label>
+        </div>
+
+        <div style="background:rgba(59,130,246,0.08);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:12px;color:var(--muted);margin-bottom:1.25rem">
+          ℹ️ This is a demo – no real payment is processed.
+        </div>
+
+        <button type="submit" id="payBtn" class="btn-ss btn-success-ss btn-lg-ss" style="width:100%;justify-content:center"
+          onclick="this.disabled=true;this.innerHTML='Processing...';this.closest('form').submit()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          Pay ₹{{ cart.total_price }}
+        </button>
+      </form>
+    </div>
+
+    <!-- Summary -->
+    <div class="ss-card fu fd2" style="padding:1.25rem">
+      <div style="font-size:11px;font-weight:700;letter-spacing:0.8px;color:var(--muted);text-transform:uppercase;margin-bottom:12px">Order Summary</div>
+      {% for item in cart.items.all %}
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05)">
+        <div>
+          <div style="font-size:13px;font-weight:600">{{ item.product.name }}</div>
+          <div style="color:var(--muted);font-size:11px">× {{ item.quantity }}</div>
+        </div>
+        <div style="font-weight:700;font-size:13px;flex-shrink:0;padding-left:8px">₹{{ item.subtotal }}</div>
+      </div>
+      {% endfor %}
+      <hr class="divider"/>
+      <div style="display:flex;justify-content:space-between">
+        <span style="font-weight:800">Total</span>
+        <span style="font-size:1.3rem;font-weight:900;color:var(--success)">₹{{ cart.total_price }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

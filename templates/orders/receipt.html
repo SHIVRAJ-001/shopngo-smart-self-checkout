@@ -1,0 +1,85 @@
+
+{% extends "base.html" %}
+{% block title %}Receipt – {{ order.order_number }}{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:center;padding:1rem 1rem">
+  <div class="ss-card fu" style="width:100%;max-width:480px;border-color:rgba(34,197,94,0.35)">
+    <!-- Success header -->
+    <div style="background:linear-gradient(135deg,rgba(20,83,45,0.3),rgba(16,185,129,0.1));border-bottom:1px solid rgba(34,197,94,0.25);padding:2rem;text-align:center">
+      <div style="width:72px;height:72px;border-radius:50%;background:rgba(34,197,94,0.12);border:2px solid var(--success);display:flex;align-items:center;justify-content:center;margin:0 auto 12px">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h2 style="font-size:1.5rem;font-weight:900;color:var(--success);margin-bottom:4px">Payment Successful!</h2>
+      <p style="color:var(--muted);font-size:13px;margin:0">
+        Order <span class="mono" style="color:var(--blue);font-weight:700">{{ order.order_number }}</span>
+      </p>
+    </div>
+
+    <div style="padding:1.5rem">
+      <!-- QR Code -->
+      <div style="text-align:center;margin-bottom:1.5rem">
+        <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:10px">
+          Show QR at Exit Gate
+        </div>
+        {% if order.qr_code %}
+        <div class="qr-box"><img src="{{ order.qr_code.url }}" alt="QR Code" style="max-width:200px;width:100%;display:block"/></div>
+        {% else %}
+        <div style="width:180px;height:180px;background:rgba(255,255,255,0.04);border:2px dashed var(--border);border-radius:12px;display:inline-flex;align-items:center;justify-content:center">
+          <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.5"><rect x="3" y="3" width="5" height="5"/><rect x="16" y="3" width="5" height="5"/><rect x="3" y="16" width="5" height="5"/><path d="M21 16h-3v3m0 2h3M16 16h.01M16 21h.01M21 21h-1"/></svg>
+        </div>
+        {% endif %}
+        <p style="color:var(--muted);font-size:12px;margin:8px 0 0">Security guard will scan this QR to let you exit</p>
+      </div>
+
+      <hr class="divider"/>
+
+      <!-- Items -->
+      {% for item in order.items.all %}
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05)">
+        <div>
+          <div style="font-size:13px;font-weight:600">{{ item.product.name|default:"Deleted" }}</div>
+          <div style="color:var(--muted);font-size:11px">× {{ item.quantity }}</div>
+        </div>
+        <div style="font-weight:700;font-size:13px">₹{{ item.subtotal }}</div>
+      </div>
+      {% endfor %}
+
+      <div style="display:flex;justify-content:space-between;padding-top:10px;margin-bottom:1.25rem">
+        <span style="font-weight:800;font-size:1rem">Total Paid</span>
+        <span style="font-weight:900;font-size:1.4rem;color:var(--success)">₹{{ order.total_amount }}</span>
+      </div>
+
+      <!-- Meta -->
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center;margin-bottom:1.25rem">
+        <div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">Date</div>
+          <div style="font-size:13px;font-weight:600;margin-top:2px">{{ order.created_at|date:"d M Y" }}</div>
+        </div>
+        <div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">Status</div>
+          <span class="badge-ss badge-green" style="margin-top:4px;display:inline-block">{{ order.payment_status|capfirst }}</span>
+        </div>
+        <div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px">Time</div>
+          <div style="font-size:13px;font-weight:600;margin-top:2px">{{ order.created_at|time:"H:i" }}</div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button onclick="window.print()" class="btn-ss btn-outline-ss" style="justify-content:center">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Print
+        </button>
+        <a href="{% url 'accounts:customer_dashboard' %}" class="btn-ss btn-primary-ss" style="justify-content:center">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          Dashboard
+        </a>
+        <a href="{% url 'orders:history' %}" class="btn-ss btn-outline-ss" style="grid-column:1/-1;justify-content:center">
+          View All Orders
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

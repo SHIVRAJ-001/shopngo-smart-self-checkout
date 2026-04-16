@@ -1,0 +1,43 @@
+
+{% extends "base.html" %}
+{% block title %}Order History{% endblock %}
+{% block content %}
+<h1 class="fu" style="font-size:1.6rem;font-weight:800;margin-bottom:1.5rem">My <span style="color:var(--blue)">Orders</span></h1>
+{% if orders %}
+<div style="display:flex;flex-direction:column;gap:10px">
+  {% for o in orders %}
+  <div class="ss-card fu" style="padding:1rem;animation-delay:{{ forloop.counter0 }}0ms;transition:border-color 0.2s"
+       onmouseover="this.style.borderColor='rgba(59,130,246,0.4)'" onmouseout="this.style.borderColor=''">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px">
+      <div>
+        <span class="mono" style="color:var(--blue);font-weight:700;font-size:14px">{{ o.order_number }}</span>
+        <div style="color:var(--muted);font-size:12px;margin-top:2px">
+          {{ o.created_at|date:"d M Y, H:i" }} &bull; {{ o.items.count }} item(s)
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="badge-ss {% if o.payment_status == 'COMPLETED' %}badge-green{% else %}badge-yellow{% endif %}">{{ o.payment_status|capfirst }}</span>
+        <span style="font-weight:900;font-size:1.1rem;color:var(--blue)">₹{{ o.total_amount }}</span>
+        <a href="{% url 'orders:receipt' o.id %}" class="btn-ss btn-outline-ss btn-sm-ss">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          View
+        </a>
+      </div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
+      {% for item in o.items.all %}
+      <span class="badge-ss badge-blue" style="font-size:10px">{{ item.product.name|default:"Deleted" }} ×{{ item.quantity }}</span>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="ss-card" style="text-align:center;padding:4rem;max-width:400px;margin:0 auto">
+  <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="1.5" style="margin-bottom:14px"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+  <h3 style="font-weight:800;margin-bottom:8px">No orders yet</h3>
+  <p style="color:var(--muted);font-size:13px;margin-bottom:16px">Complete your first purchase to see it here.</p>
+  <a href="{% url 'products:list' %}" class="btn-ss btn-primary-ss">Start Shopping</a>
+</div>
+{% endif %}
+{% endblock %}

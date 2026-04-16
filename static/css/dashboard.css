@@ -1,0 +1,7 @@
+/* Admin Dashboard Styles */
+
+@media(max-width:768px){
+  .admin-grid{
+    grid-template-columns:1fr!important
+  }
+}

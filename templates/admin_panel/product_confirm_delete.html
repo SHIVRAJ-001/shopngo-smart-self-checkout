@@ -1,0 +1,22 @@
+
+{% extends "base.html" %}
+{% block title %}Delete Product{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:center;padding:3rem 1rem">
+  <div class="ss-card fu" style="max-width:400px;width:100%;text-align:center">
+    <div class="ss-card-body" style="padding:2.5rem 2rem">
+      <div style="width:64px;height:64px;border-radius:50%;background:rgba(239,68,68,0.12);border:2px solid rgba(239,68,68,0.3);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+      </div>
+      <h3 style="font-weight:800;margin-bottom:8px">Delete Product?</h3>
+      <p style="color:var(--light);font-size:14px;margin-bottom:1.5rem">
+        You are about to permanently delete <strong>{{ product.name }}</strong>. This cannot be undone.
+      </p>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <form method="post"><{% csrf_token %}<button type="submit" class="btn-ss btn-danger-ss">Delete</button></form>
+        <a href="{% url 'products:admin_list' %}" class="btn-ss btn-outline-ss">Cancel</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

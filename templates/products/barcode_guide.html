@@ -1,0 +1,61 @@
+
+{% extends "base.html" %}
+{% block title %}Product Barcode Guide{% endblock %}
+{% block content %}
+<div class="fu" style="max-width:800px;margin:0 auto">
+  <h1 style="font-size:1.6rem;font-weight:800;margin-bottom:6px">
+    📦 Product <span style="color:var(--blue)">Barcode Guide</span>
+  </h1>
+  <p style="color:var(--muted);font-size:13px;margin-bottom:1.5rem">
+    Scan these barcodes from real products OR type the number manually in the scanner.
+  </p>
+
+  <!-- Real Barcodes Grid -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:1.5rem">
+    {% for p in products %}
+    <div class="ss-card" style="padding:12px;display:flex;flex-direction:column;gap:8px">
+      <!-- SVG Barcode visual -->
+      <div style="background:#fff;border-radius:8px;padding:10px 8px 6px;text-align:center">
+        <div style="display:flex;gap:1px;align-items:flex-end;justify-content:center;height:36px;margin-bottom:4px">
+          {% for i in "1234567890123456789012345678901234567890"|make_list %}
+          <div style="background:#000;width:2px;height:{% cycle '36' '28' '36' '20' '36' '32' '24' '36' '28' '36' %}px"></div>
+          {% endfor %}
+        </div>
+        <div style="font-family:monospace;font-size:9px;color:#333;letter-spacing:1px">{{ p.barcode }}</div>
+      </div>
+      <div style="font-weight:700;font-size:13px;line-height:1.3">{{ p.name }}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="color:var(--blue);font-weight:800;font-size:1.1rem">₹{{ p.price }}</span>
+        <span style="font-size:10px;color:var(--muted)">{{ p.category }}</span>
+      </div>
+      <button onclick="navigator.clipboard.writeText('{{ p.barcode }}').then(()=>this.textContent='✓ Copied!').catch(()=>{})"
+        class="btn-ss btn-outline-ss btn-sm-ss" style="justify-content:center;width:100%;font-size:11px">
+        Copy Barcode
+      </button>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Test barcodes section -->
+  <div class="ss-card" style="padding:1.25rem;margin-bottom:1rem">
+    <h3 style="font-weight:800;margin-bottom:10px">🧪 Quick Test Barcodes</h3>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:12px">Use these simple numbers to test the scanner manually (no real product needed):</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      {% for bc in test_barcodes %}
+      <button onclick="navigator.clipboard.writeText('{{ bc }}').then(()=>alert('Copied: {{ bc }}')).catch(()=>{})"
+        style="background:rgba(59,130,246,0.1);border:1px solid var(--border);border-radius:8px;padding:8px 14px;color:var(--blue);font-family:monospace;font-weight:700;cursor:pointer;font-size:13px">
+        {{ bc }}
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px">
+    <a href="{% url 'products:scan' %}" class="btn-ss btn-primary-ss">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 012-2h2"/><path d="M17 3h2a2 2 0 012 2v2"/><path d="M21 17v2a2 2 0 01-2 2h-2"/><path d="M7 21H5a2 2 0 01-2-2v-2"/><line x1="12" y1="7" x2="12" y2="17"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+      Open Scanner
+    </a>
+    <a href="{% url 'products:list' %}" class="btn-ss btn-outline-ss">Browse All Products</a>
+  </div>
+</div>
+{% endblock %}

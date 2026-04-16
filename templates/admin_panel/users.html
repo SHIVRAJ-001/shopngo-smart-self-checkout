@@ -1,0 +1,29 @@
+
+{% extends "base.html" %}
+{% block title %}Users – Admin{% endblock %}
+{% block content %}
+<h1 class="fu" style="font-size:1.5rem;font-weight:800;margin-bottom:1.5rem">System <span style="color:var(--warning)">Users</span></h1>
+<div class="ss-card fu">
+  <div class="ss-table-wrap">
+    <table class="ss-table">
+      <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Joined</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td style="font-weight:600">{{ u.get_full_name|default:u.username }}</td>
+          <td><span class="mono" style="color:var(--blue);font-size:12px">{{ u.username }}</span></td>
+          <td style="color:var(--muted);font-size:12px">{{ u.email }}</td>
+          <td>
+            <span class="badge-ss {% if u.role == 'ADMIN' %}badge-yellow{% elif u.role == 'SECURITY' %}badge-orange{% else %}badge-blue{% endif %}">
+              {% if u.role == 'ADMIN' %}★ Admin{% elif u.role == 'SECURITY' %}🛡 Security{% else %}Customer{% endif %}
+            </span>
+          </td>
+          <td style="color:var(--muted);font-size:11px">{{ u.date_joined|date:"d M Y" }}</td>
+          <td><span class="badge-ss {% if u.is_active %}badge-green{% else %}badge-red{% endif %}">{% if u.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
